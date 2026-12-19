@@ -404,7 +404,7 @@ function Playback({
           <button
             className="small-button"
             aria-label="Simulate a delay"
-            onClick={() => open({ delay: current })}
+            onClick={() => open({ delay: current, events })}
           >
             <SlidersHorizontal />
             What if
@@ -754,6 +754,8 @@ export default function Graph({
               <span>+{scenario.minutes} min</span>
               {scenario.original.flowTotal !== data.flowTotal ? (
                 scenario.original.flowTotal + ' → ' + data.flowTotal + ' flow cases'
+              ) : !scenario.changed.length ? (
+                'Scores unchanged · See why'
               ) : (
                 <>
                   {number(scenario.changed.length)}{' '}

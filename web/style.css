@@ -339,13 +339,6 @@ a:hover {
 .import svg {
   width: 15px;
 }
-.help {
-  margin-right: -8px;
-}
-.help svg {
-  width: 19px;
-  height: 19px;
-}
 
 /* The map, playback strip and inspector share a single work surface. */
 .investigation {
@@ -1802,9 +1795,6 @@ summary:hover {
   .brand,
   .right {
     height: 54px;
-  }
-  .top .help {
-    display: none;
   }
   .right {
     gap: 9px;

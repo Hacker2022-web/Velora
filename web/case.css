@@ -560,3 +560,93 @@
     display: block;
   }
 }
+
+.guide-button {
+  min-height: 34px;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--hot);
+}
+.guide-button svg {
+  width: 16px;
+}
+.guide h3 {
+  font-size: 15px;
+}
+.guide p {
+  margin: 5px 0 16px;
+}
+.guide .primary {
+  margin-bottom: 16px;
+}
+.guide details {
+  margin: 0;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+.guide details p {
+  margin: 8px 0 0;
+}
+.delay-fields {
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.delay-fields label:first-child {
+  margin-top: 0;
+}
+.delay-fields .route {
+  flex-wrap: wrap;
+}
+.delay-fields .route strong {
+  margin-left: auto;
+}
+.loop-choice {
+  color: var(--hot);
+  margin-top: 12px;
+}
+.delay-hint, .score-reason {
+  display: block;
+  font-size: 13px;
+  color: var(--subtle);
+  line-height: 1.5;
+  margin: 6px 0;
+}
+@media (max-width: 1120px) {
+  .guide-button svg {
+    display: none;
+  }
+}
+@media (max-width: 520px), (min-width: 901px) and (max-width: 990px) {
+  .top .source {
+    font-size: 0;
+    gap: 0;
+    width: 26px;
+    overflow: hidden;
+  }
+  .top .source > svg:first-child {
+    display: block;
+  }
+  .top .source > svg:last-child, .top .batch-name {
+    display: none;
+  }
+  .top .right {
+    gap: 6px;
+  }
+  .case-nav {
+    gap: 10px;
+  }
+}
+@media (max-width: 375px) {
+  .case-nav {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  .case-nav .bordered svg {
+    display: none;
+  }
+  .top .right {
+    gap: 3px;
+  }
+}
