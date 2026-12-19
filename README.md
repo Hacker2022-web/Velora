@@ -1,14 +1,40 @@
-# MuleGraph V2
+# Velora
 
-**FT-04 · mute-ella** · An interactive 3D simulator for investigating linked payments. Follow money through a network, change the timing of a transfer and see which accounts move up or down the review queue. Every bundled account, transfer and label is synthetic.
+**[Open the simulator](https://velora-graph.vercel.app/) · [Explore the ₹3.81 crore case](https://velora-graph.vercel.app/?case=cbi) · [Run locally](#run-locally) · [View validation results](docs/v2.md)**
 
-[Judge guide PDF](output/pdf/MuleGraph-Judge-Guide.pdf) · [Editable script and Q&A](docs/judges.md) · [Validation](docs/v2.md) · [Case study](docs/case-study.md)
+Five accounts send ₹12,200 each to the same recipient. Four minutes after that recipient sends ₹61,000 onward, ₹60,000 comes back. The recipient splits it across two accounts. Where does the money end up?
 
-**[₹3.81 crore CBI board](https://mulegraph-delta.vercel.app/?case=cbi)** · [45-second demo and sources](docs/cbi-replay.md) · [Printable A3 board](output/pdf/MuleGraph-CBI-board.pdf) · [Example report](output/pdf/MuleGraph-CBI-report.pdf)
+[![Velora replays 12 transfers from five contributors through ACC-4100, around a loop, and along two branches to D-00](docs/velora-replay.gif)](https://velora-graph.vercel.app/?account=ACC-4100)
 
-From the main ledger, open **CBI case study → Play 3D replay → Before alert → Next transfer**. The fictional ledger runs through the standard engine. The board distinguishes the public allegations from the invented paths. **Report** generates a four-page PDF or a ZIP containing the full active ledger, scored accounts and retained evidence. The app keeps analyst reviews local.
+**₹59,400 reaches D-00.** Velora connects the transfers by account, amount and time so an investigator can follow the route, inspect the evidence and test what changes when a payment arrives late. The animation shows the local simulator at 2× speed. [View a still frame](docs/velora-network.png).
 
-![Full ledger and connected evidence](docs/network.png)
+## Try a timing experiment
+
+Open [ACC-4100](https://velora-graph.vercel.app/?account=ACC-4100) and choose **Replay linked sequence** to follow all 12 payments. Return to the account with **×**, then choose **Circular transactions → Delay first transfer → Run simulation**. Keep the 60-minute delay.
+
+| What changes | Original | One hour later |
+| --- | ---: | ---: |
+| ACC-4100 review score | 88 / 100 | 12 / 100 |
+| Circular payment pattern on ACC-4100 | Detected | Absent |
+| Mule-account pattern on ACC-4100 | Detected | Absent |
+| Split-and-merge cases in the ledger | 62 | 62 |
+
+Select **6 scores changed** to see how the effect spreads to other accounts. **Restore original** brings the evidence back. Delaying the first incoming payment instead leaves the score at 88 because four other contributors still satisfy the rule.
+
+## Explore the investigation
+
+| Question | Where to look |
+| --- | --- |
+| Which accounts are connected? | [Simulator](https://velora-graph.vercel.app/) · Explore 50,000 transfers, 7,037 accounts and 177 communities. |
+| Can a route look suspicious when individual accounts score low? | [HUB-01](https://velora-graph.vercel.app/?account=HUB-01) · Follow two branches that converge at one recipient. |
+| What does an ordinary payment look like? | [SALARY-01](https://velora-graph.vercel.app/?account=SALARY-01) · Compare a salary payment with routine spending. |
+| When does the collector rule trigger? | [CBI case replay](https://velora-graph.vercel.app/?case=cbi#replay) · Select **Before alert**, then **Next transfer**. The forwarded share rises from 79.5% to 89.2%. |
+
+The public demo uses synthetic data. The [case board](https://velora-graph.vercel.app/?case=cbi) separates the CBI’s public allegations from the invented accounts and routes. Scores help prioritize human review and cannot establish wrongdoing. **Report** exports a PDF or ZIP with the active ledger, scores and evidence. Reviews stay in your browser.
+
+**TechFiesta FT-04 · mute-ella**
+
+[Presentation](presentation/MuleGraph.pptx) · [Judge guide](output/pdf/MuleGraph-Judge-Guide.pdf) · [Script and Q&A](docs/judges.md) · [Case sources](docs/cbi-replay.md) · [Printable board](output/pdf/MuleGraph-CBI-board.pdf) · [Example report](output/pdf/MuleGraph-CBI-report.pdf)
 
 ## Run locally
 
@@ -21,24 +47,18 @@ npm start
 
 Open [the dashboard](http://127.0.0.1:8000) or [API explorer](http://127.0.0.1:8000/docs). The server binds to loopback. Stop with Ctrl+C. The demo needs no API keys or database. To use a different port, run `npm run build` followed by `uv run uvicorn server:app --host 127.0.0.1 --port 8080`.
 
-## Demonstrate V2
+## Additional demo controls
 
-Open [the live dashboard](http://127.0.0.1:8000/). Both the main URL and the previous `?demo=flows` link open **ACC-4100** in the same 50,000-transfer ledger. The ledger bar covers all 7,037 accounts. Click a risk band for the relevant list, or open Communities to see every account grouped by community. View limits apply to the foreground graph. The background samples real edges.
+The **Test cases** menu offers 12 examples, including repeated routes, salary payments and merchant settlement. **Test results** shows the offline evaluation of 100 planted scenarios. Only the bundled ledger with a matching file digest displays these results. Uploaded CSVs receive the same analysis without labels or bookmarks.
 
-1. Choose **Replay linked sequence**. Five contributors pay ₹12,200 each. The hub sends ₹61,000 around a loop, receives ₹60,000 back and splits it into ₹36,000 and ₹24,000. D-00 receives ₹59,400. The full 12-transfer sequence spans 19 minutes. Click **View 12 transfers** for evidence.
-2. Exit the replay with ×. Click **Account risk** for the breakdown of 88. Close it and choose **Circular transactions → Delay first transfer → Run simulation**. At +60 minutes, the collection and loop signals disappear. Risk drops to 12. The later split remains. Select **Restore original**.
-3. **Test cases** offers 12 shortcuts to real analysis results in the synthetic ledger, including salary, merchant settlement, repeated and slow routes. **Test results** shows the offline evaluation of 100 planted scenarios. Only the bundled ledger with the matching file digest shows those results. Uploaded CSVs receive the same analysis without scenario labels or bookmarks.
-4. **Flow cases** searches branch transfer IDs and accounts, with filters for existing flags, additional cases and repeats. For an account that has multiple routes, choose its flow list in the inspector. Flow points do not change account risk. Click the hub ID to inspect, review or export an account. The export from a replay includes that specific sequence.
-5. To jump directly to an example use [HUB-01](http://127.0.0.1:8000/?account=HUB-01) or [SALARY-01](http://127.0.0.1:8000/?account=SALARY-01). To test the import path, download [network.csv](data/network.csv) or use **Import CSV → Download sample CSV** and reimport. Use **Restore demo** for the full demo shortcuts.
-
-![Combined replay](docs/flow-demo.png)
+**Flow cases** lets you search by account or transfer ID and filter for repeated routes. Flow priority and account risk are scored separately. Select a hub ID to review an account or export a specific replay.
 
 ## Reproduce the older account benchmark
 
 For these historical scores only, open [the original ledger](http://127.0.0.1:8000/?demo=classic). The same detector can yield different anomaly and propagation values on a different batch.
 
 1. The demo opens at **ACC-1042** with 12,135 transfers across 1,354 accounts. Drag the network to orbit, then use **Reset view**. Choose **Circular transactions** in the inspector to see three transfers in four minutes. On smaller screens, scroll below the player for the inspector.
-2. Choose **Replay path**. Follow ₹30,000 from ACC-1042 to ACC-7821, ₹29,500 onward to ACC-3356 and ₹29,000 back to ACC-1042. The orange line marks the path and the bright dot follows the selected payment. Close the path with **×** in the player to return to the surrounding accounts.
+2. Choose **Replay path**. Follow ₹30,000 from ACC-1042 to ACC-7821, ₹29,500 onward to ACC-3356 and ₹29,000 back to ACC-1042. The purple line marks the path and the bright dot follows the selected payment. Close the path with **×** in the player to return to the surrounding accounts.
 3. On the opening payment **TX-012008** at 10:10 UTC, choose **What if**, keep **+60m** and select **Run simulation**. The payment now occurs after the return. The loop drops out of the results, the number of detected returns falls from eight to seven and ACC-1042 moves from 89 to 57. Signed numbers beside IDs show the change in risk points. Choose **10 scores changed** for a comparison across the batch, then **Restore original**. Try **+5m** to see how a different ordering can trigger the collector rule.
 4. Open **Account risk** on the original account. Three rules contribute 74 points, the profile anomaly contributes 9 and inbound association contributes 6. Open **Multi-hop layering** to replay five transfers. The **Circular paths** count above the graph opens a list that includes returns involving unflagged accounts.
 5. Select a node or press **/** to find an account. Try ACC-30020 for a six-sender collection, ACC-38000 for a legitimate collection that triggered a flag and ACC-39001 for a slow relay the rules missed. Select the community name to browse members. **Accounts** and **Communities** cover the full batch.
@@ -47,7 +67,7 @@ For these historical scores only, open [the original ledger](http://127.0.0.1:80
 
 ## Reading and controlling the simulator
 
-The colors in [palette.css](web/palette.css) apply to the controls and the graph. Graphite `#0B0D10` and warm white `#F3F2EF` keep the controls quiet. Steel `#ABC0CD`, brass `#E7B970` and orange `#FF7042` identify low, medium and high risk. The inspector states the risk band and score in text. Orange on a **link** indicates a highlighted path or selected transfer, independent of either account's risk. Rings identify the account under investigation.
+Use the sun or moon in the header to switch themes. Blue, amber and red indicate low, medium and high risk. The inspector also shows the band and score in text. A purple path marks the selected transfers. Rings identify the account under investigation. [View the palette](web/palette.css).
 
 | Action | Control |
 | --- | --- |
@@ -111,7 +131,7 @@ The [integrated comparison](data/network-results.json) uses 50 suspicious and 50
 | Method on 1,354 accounts and 12,135 transfers | True alerts | False alerts | Missed | Precision | Recall | Precision at 20 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Any incoming or outgoing transfer ≥ ₹50,000 | 6 | 107 | 53 | 5.3% | 10.2% | 30% |
-| MuleGraph score ≥ 40 | 55 | 3 | 4 | 94.8% | 93.2% | 100% |
+| Velora score ≥ 40 | 55 | 3 | 4 | 94.8% | 93.2% | 100% |
 
 The amount threshold is an illustrative baseline. [Full results](data/evaluation.json) list false positives and misses. The detector fits the same synthetic batch it scores. The scenarios reflect the rules, and there is no held-out or bank-data accuracy estimate. Future validation should hold out whole networks and later dates, compare at fixed review budgets and include realistic payroll and settlement hubs.
 
