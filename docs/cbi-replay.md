@@ -1,6 +1,6 @@
 # The ₹3.81 crore case | Live demo guide
 
-[Open the case board](https://mulegraph-delta.vercel.app/?case=cbi) · [Start the synthetic replay](https://mulegraph-delta.vercel.app/?case=cbi#replay) · [Print the A3 board](../output/pdf/MuleGraph-CBI-board.pdf) · [Sample investigation report](../output/pdf/MuleGraph-CBI-report.pdf)
+[Open the case board](https://velora-graph.vercel.app/?case=cbi) · [Start the synthetic replay](https://velora-graph.vercel.app/?case=cbi#replay) · [Print the A3 board](../output/pdf/MuleGraph-CBI-board.pdf) · [Sample investigation report](../output/pdf/MuleGraph-CBI-report.pdf)
 
 ## What the CBI published
 

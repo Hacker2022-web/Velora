@@ -16,7 +16,7 @@ from generate import HEADER
 
 CBI_SOURCE = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2149124&lang=2&reg=48"
 MHA_SOURCE = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2287039&lang=1&reg=3"
-BOARD_URL = "https://mulegraph-delta.vercel.app/?case=cbi"
+BOARD_URL = "https://velora-graph.vercel.app/?case=cbi"
 HUB = "COL-01"
 
 
