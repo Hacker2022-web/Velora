@@ -119,7 +119,7 @@ function AccountMap({ study }) {
   )
 }
 
-export function CaseBoard({ data, start, report }) {
+export function CaseBoard({ data, start, report, guideButton }) {
   const study = data.caseStudy
   const percent = ((100 * study.debit) / study.credit).toFixed(1)
   return (
@@ -132,6 +132,7 @@ export function CaseBoard({ data, start, report }) {
         <a className="case-return" href="/">
           <ArrowLeft /> <span>Network demo</span>
         </a>
+        {guideButton}
         <ThemeSwitch />
         <a className="bordered" href="/api/cbi/board.pdf" download>
           <Printer /> Print board

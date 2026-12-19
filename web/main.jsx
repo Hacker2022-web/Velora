@@ -19,7 +19,6 @@ import {
   Play,
   FileDown,
   FileChartColumn,
-  CircleHelp,
   Search,
   History,
   ClipboardPenLine,
@@ -33,6 +32,7 @@ import './style.css'
 import './case.css'
 import { CaseBoard, ReportDialog } from './CaseBoard'
 import Graph from './Graph'
+import { Guide, GuideButton } from './Guide'
 import { Ledger, Examples, CommunityMap } from './Ledger'
 import { FlowInspector, FlowList } from './Flows'
 import {
@@ -152,6 +152,13 @@ function Inspector({
           {scenario && (
             <span className="compare">
               Original score {scenario.base[a.id].risk} → Simulated {a.risk}
+              {scenario.base[a.id].risk === a.risk && (
+                <span className="score-reason">
+                  {detail.signals.length
+                    ? 'Still detected: ' + detail.signals.map(s => signals[s.name][1]).join(', ')
+                    : 'The delay did not change this account’s total points.'}
+                </span>
+              )}
             </span>
           )}
         </button>
@@ -256,13 +263,16 @@ function Inspector({
   )
 }
 
-function Delay({ tx, current, data, run }) {
+function Delay({ initial, events, loop, current, data, run }) {
+  const [tx, setTx] = useState(initial)
   const [minutes, setMinutes] = useState(60)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   async function simulate(e) {
     e.preventDefault()
+    if (busy) return
     setBusy(true)
+    setError('')
     try {
       const result = await api(
         data.key + '/delay?' + new URLSearchParams({ transaction: tx.id, minutes }),
@@ -276,45 +286,56 @@ function Delay({ tx, current, data, run }) {
   }
   return (
     <form onSubmit={simulate}>
-      <p>Delay one transfer and recompute the graph. The original batch stays unchanged.</p>
-      <div className="spread">
-        <span className="mono">{tx.id}</span>
-        <b>{money(tx.amount)}</b>
-      </div>
-      <div className="row mono route">
-        {tx.src} <ArrowRight />
-        {tx.dst}
-      </div>
-      <label>
-        Delay in minutes
-        <input
-          name="minutes"
-          type="number"
-          min={1}
-          max={1440}
-          required
-          value={minutes}
-          onChange={(e) => setMinutes(e.target.value)}
-        />
-      </label>
-      <div className="row choices">
-        {[5, 15, 30, 60, 120].map((m) => (
-          <button type="button" key={m} aria-pressed={+minutes === m} onClick={() => setMinutes(m)}>
-            +{m}m
+      <fieldset className="delay-fields" disabled={busy}>
+        <label>
+          Transfer to delay
+          <select value={tx.id} onChange={e => setTx(events.find(t => t.id === e.target.value))}>
+            {events.map(t => (
+              <option key={t.id} value={t.id}>{moment(t.time).slice(11)} · {t.id}</option>
+            ))}
+          </select>
+        </label>
+        <div className="row mono route">
+          <span>{tx.src}</span><ArrowRight /><span>{tx.dst}</span>
+          <strong>{money(tx.amount)}</strong>
+        </div>
+        {loop && loop.id !== tx.id && (
+          <button type="button" className="textbtn loop-choice" onClick={() => setTx(loop)}>
+            Use loop transfer · {money(loop.amount)} <ArrowRight />
           </button>
-        ))}
-      </div>
-      <p className="spread">
-        Recorded <span>{moment(tx.time)} UTC</span>
-      </p>
-      <p className="spread">
-        Simulated{' '}
-        <span>
-          {Number(minutes) > 0 && Number(minutes) <= 1440
-            ? moment(tx.time + Number(minutes) * 60) + ' UTC'
-            : '—'}
-        </span>
-      </p>
+        )}
+        <label>
+          Delay in minutes
+          <input
+            name="minutes"
+            type="number"
+            min={1}
+            max={1440}
+            required
+            value={minutes}
+            onChange={(e) => setMinutes(e.target.value)}
+          />
+        </label>
+        <div className="row choices">
+          {[5, 15, 30, 60, 120].map((m) => (
+            <button type="button" key={m} aria-pressed={+minutes === m} onClick={() => setMinutes(m)}>
+              +{m}m
+            </button>
+          ))}
+        </div>
+        <p className="spread">
+          Recorded <span>{moment(tx.time)} UTC</span>
+        </p>
+        <p className="spread">
+          Simulated{' '}
+          <span>
+            {Number(minutes) > 0 && Number(minutes) <= 1440
+              ? moment(tx.time + Number(minutes) * 60) + ' UTC'
+              : '—'}
+          </span>
+        </p>
+        <p className="delay-hint">Only this transfer moves. Scores can stay the same when other payments still meet the rules.</p>
+      </fieldset>
       {error && (
         <p role="alert" className="error">
           {error}
@@ -533,10 +554,21 @@ function App() {
   const band = ['High', 'Medium', 'Low'].includes(filter) ? filter : null
   const review = Object.hasOwn(reviews, current) ? reviews[current] : null
   const close = () => open(null)
+  const loop = ready && detail.signals.find(s => s.name === 'Circular flow')?.path[0]
+  const delayEvents = modal?.delay && (modal.events || [
+    modal.delay, ...detail.timeline.filter(t => t.id !== modal.delay.id),
+  ])
+  const guideButton = <GuideButton onClick={() => open('help')} />
+  const guide = modal === 'help' && (
+    <Guide close={close} demoOnly={data.demo_only}
+      tryLoop={data.key === 'network' && current === 'ACC-4100' && loop && tab === 0 && !isolated
+        ? () => open({ delay: loop }) : null} />
+  )
   const report = modal === 'report' &&
     <ReportDialog {...{ data, current, reviews, close }} />
   if (board) return <>
-    <CaseBoard data={data} start={() => startCase(data)} report={() => open('report')} />
+    <CaseBoard guideButton={guideButton} data={data} start={() => startCase(data)} report={() => open('report')} />
+    {guide}
     {report}
   </>
   function replay(s, joined = false) {
@@ -663,6 +695,7 @@ function App() {
           </button>
         </div>
         <div className="right">
+          {guideButton}
           <ThemeSwitch />
           <button className="report-button" aria-label="Generate report" title="Generate report"
             onClick={() => open('report')}><FileChartColumn /><span>Report</span></button>
@@ -694,14 +727,6 @@ function App() {
               Import CSV
             </button>
           )}
-          <button
-            aria-label="Help"
-            className="icon help"
-            title="Investigation guide"
-            onClick={() => open('help')}
-          >
-            <CircleHelp />
-          </button>
         </div>
       </nav>
       <Ledger {...{ data, groups, go, open }} startCase={() => startCase(data)} />
@@ -959,7 +984,23 @@ function App() {
               )}
             </>
           )}
-          {!scenario.changed.length && <p>This delay leaves all risk scores unchanged.</p>}
+          {!scenario.changed.length && (
+            <div className="impact">
+              <h3>Why the scores stayed the same</h3>
+              <p>The payment moved, but no account’s total risk points changed.</p>
+              {ready && <p>{a.id} still scores {a.risk}/100. Select Account risk to see the points.</p>}
+              {ready && detail.signals.map(signal => (
+                <p key={signal.name}>
+                  {signals[signal.name][1]} · {signal.name === 'Mule pattern'
+                    ? new Set(signal.path.filter(t => t.dst === a.id).map(t => t.src)).size + ' senders in 30 minutes'
+                    : signal.path.length + ' transfers'} · {signal.points} points
+                </p>
+              ))}
+              {loop && loop.id !== scenario.transaction && (
+                <p>Restore original, then choose What if → Use loop transfer to test {loop.id}.</p>
+              )}
+            </div>
+          )}
         </Modal>
       )}
       {modal === 'find' && (
@@ -973,8 +1014,10 @@ function App() {
         </Modal>
       )}
       {modal?.delay && (
-        <Modal title="Simulate a transfer delay" close={close}>
-          <Delay tx={modal.delay} current={a} data={data} run={run} />
+        <Modal title="What if I delay a transfer?" close={close}>
+          <Delay initial={modal.delay} current={a} data={data} run={run}
+            events={delayEvents}
+            loop={loop && delayEvents.some(t => t.id === loop.id) ? loop : null} />
         </Modal>
       )}
       {modal?.transfer && (
@@ -1042,43 +1085,7 @@ function App() {
           <Evidence events={detail.events} select={select} />
         </Modal>
       )}
-      {modal === 'help' && (
-        <Modal title="Simulator guide" close={close}>
-          <p>
-            Drag to orbit, shift-drag to pan, and scroll or pinch to zoom. The arrow keys, +, − and
-            Home work with the graph focused. Press / to find any account.
-          </p>
-          <p>
-            Choose a node to inspect it. Arrows show the total sent in each direction. The glowing
-            marker follows the selected payment. Distant clusters show a sample of connections
-            within communities. Click a line to cue its next available transfer. Click a distant
-            node to open its community. Positions are a layout aid.
-          </p>
-          <p>
-            Play transfers in UTC order, one step per event. The bars show relative amounts. Time
-            gaps are compressed. Risk uses the entire batch. Open a risk signal to isolate and
-            replay its evidence. The speaker beside the speed control toggles sound. A soft sweep
-            follows the payment and a chime marks its arrival.
-          </p>
-          <p>
-            Flow cases lists transfers that split across two to four branches and converge again
-            within 30 minutes. Check existing flagged accounts first. Replay additional cases here,
-            inspect the exact payments or use Test cases in the built-in ledger for examples.
-          </p>
-          <p>
-            Use What if to delay a transfer in a temporary copy and recalculate scores. Signed
-            numbers beside IDs show the change in risk points. Click the simulation summary to
-            compare affected accounts. Restore original returns to the unchanged batch.
-          </p>
-          <p>
-            Medium risk starts at 40 and high risk at 70. Scores assist human review and cannot
-            establish guilt. Community membership adds no points. Reviews stay in this browser.
-          </p>
-          <p>
-            {data.name} · {start} – {end} UTC
-          </p>
-        </Modal>
-      )}
+      {guide}
       {modal === 'score' && ready && (
         <Modal title={'Risk score · ' + a.id} close={close}>
           {scenario && (
